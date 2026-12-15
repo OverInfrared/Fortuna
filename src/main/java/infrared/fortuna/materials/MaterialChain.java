@@ -1,5 +1,7 @@
 package infrared.fortuna.materials;
 
+import infrared.fortuna.Fortuna;
+import infrared.fortuna.config.FortunaConfig;
 import infrared.fortuna.materials.ore.OreMaterial;
 import infrared.fortuna.util.Utilities.WeightedRandom;
 import infrared.fortuna.materials.ore.enums.MiningLevel;
@@ -71,26 +73,23 @@ public class MaterialChain
     {
         Map<MaterialType, Integer> weights = new EnumMap<>(MaterialType.class);
 
-        switch (level)
+        var types = Fortuna.CONFIG.materialTypes;
+        FortunaConfig.MaterialWeights levelWeights = switch (level)
         {
-            case Copper -> {
-                weights.put(MaterialType.Ingot, 80);
-                weights.put(MaterialType.Gem, 20);
-            }
-            case Iron -> {
-                weights.put(MaterialType.Ingot, 65);
-                weights.put(MaterialType.Gem, 35);
-            }
-            case Diamond -> {
-                weights.put(MaterialType.Ingot, 35);
-                weights.put(MaterialType.Gem, 60);
-                weights.put(MaterialType.Special, 5);
-            }
-            case Netherite -> {
-                weights.put(MaterialType.Ingot, 33);
-                weights.put(MaterialType.Gem, 33);
-                weights.put(MaterialType.Special, 33);
-            }
+            case Copper    -> types.copperWeights;
+            case Iron      -> types.ironWeights;
+            case Diamond   -> types.diamondWeights;
+            case Netherite -> types.netheriteWeights;
+            default        -> null;
+        };
+
+        if (levelWeights != null)
+        {
+            // A weight of 0 disables that form for this level, preserving the
+            // original behaviour where e.g. copper/iron had no Special entry.
+            if (levelWeights.ingot() > 0)   weights.put(MaterialType.Ingot, levelWeights.ingot());
+            if (levelWeights.gem() > 0)     weights.put(MaterialType.Gem, levelWeights.gem());
+            if (levelWeights.special() > 0) weights.put(MaterialType.Special, levelWeights.special());
         }
 
         if (lastType != null && streak > 0)
