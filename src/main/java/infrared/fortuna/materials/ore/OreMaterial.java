@@ -99,29 +99,40 @@ public class OreMaterial extends Material
         this.miningLevel = level;
         name = chooseName();
 
-        if (materialType == MaterialType.Ingot || materialType == MaterialType.Gem || materialType == MaterialType.Special)
-            initMaterial();
-        else
-            initFuel();
+        boolean fuel = !(materialType == MaterialType.Ingot || materialType == MaterialType.Gem || materialType == MaterialType.Special);
+
+        initMaterial(fuel);
     }
 
-    private void initMaterial() {
+    private void initMaterial(boolean fuel)
+    {
         oreBase = chooseOreBase();
         oreOverlay = chooseOreOverlay();
 
-        if (materialType == MaterialType.Ingot)
+        isFuel = fuel;
+
+        if (fuel)
         {
-            oreIngot = chooseType(OreIngot.class);
-            oreRaw = chooseOreRaw();
-            oreNugget = chooseType(OreNugget.class);
-            oreBars = chooseOreBars();
-            oreDoors = chooseOreDoor();
-            oreTrapdoor = chooseOreTrapdoor();
+            oreFuel = chooseType(OreFuel.class);
+            materialBlock = chooseOreBlock();
         }
         else
         {
-            oreGem = chooseOreGem();
+            if (materialType == MaterialType.Ingot)
+            {
+                oreIngot = chooseType(OreIngot.class);
+                oreRaw = chooseOreRaw();
+                oreNugget = chooseType(OreNugget.class);
+                oreBars = chooseOreBars();
+                oreDoors = chooseOreDoor();
+                oreTrapdoor = chooseOreTrapdoor();
+            }
+            else
+            {
+                oreGem = chooseOreGem();
+            }
         }
+
         materialBlock = chooseOreBlock();
 
         materialMineTime = chooseMiningTime();
@@ -132,53 +143,35 @@ public class OreMaterial extends Material
         xpRange = UniformInt.of(minXp, maxXp);
         drops = chooseDropCountType();
 
-        repairItemTag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, "%s_repair_items".formatted(name)));
+        if (fuel)
+        {
+            burnTime = 800 + rng.nextInt(1600);
+        }
+        else
+        {
+            repairItemTag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, "%s_repair_items".formatted(name)));
 
-        makeTools = true;
-        toolMaterial = chooseToolMaterial();
-        toolVariant = rng.nextInt(DynamicToolType.getVariantCount());
+            makeTools = true;
+            toolMaterial = chooseToolMaterial();
+            toolVariant = rng.nextInt(DynamicToolType.getVariantCount());
 
-        makeArmor = true;
-        armorMaterial = chooseArmorMaterial();
-        armorVariant = toolVariant;
+            makeArmor = true;
+            armorMaterial = chooseArmorMaterial();
+            armorVariant = toolVariant;
 
-        trimMaterialKey = ResourceKey.create(Registries.TRIM_MATERIAL,
-                Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, name));
-        trimable = true;
+            trimMaterialKey = ResourceKey.create(Registries.TRIM_MATERIAL,
+                    Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, name));
+            trimable = true;
 
-        doGeneration = true;
-        createConfiguredFeatures();
-        choosePlacedFeatures();
-
-        hasDoor = materialType == MaterialType.Ingot;
-        hasTrapdoor = materialType == MaterialType.Ingot;
-        hasBars = materialType == MaterialType.Ingot;
-        hasChain = materialType == MaterialType.Ingot;
-
-        generateOreColors();
-    }
-
-    private void initFuel() {
-        oreBase = chooseOreBase();
-        oreOverlay = chooseOreOverlay();
-
-        oreFuel = chooseType(OreFuel.class);
-        materialBlock = chooseOreBlock();
-
-        materialMineTime = chooseMiningTime();
-        materialHardness = chooseHardness();
-
-        int minXp = 1 + miningLevel.ordinal();
-        int maxXp = minXp + 1 + rng.nextInt(4);
-        xpRange = UniformInt.of(minXp, maxXp);
-        drops = chooseDropCountType();
+            hasDoor = materialType == MaterialType.Ingot;
+            hasTrapdoor = materialType == MaterialType.Ingot;
+            hasBars = materialType == MaterialType.Ingot;
+            hasChain = materialType == MaterialType.Ingot;
+        }
 
         doGeneration = true;
         createConfiguredFeatures();
         choosePlacedFeatures();
-
-        isFuel = true;
-        burnTime = 800 + rng.nextInt(1600);
 
         generateOreColors();
     }

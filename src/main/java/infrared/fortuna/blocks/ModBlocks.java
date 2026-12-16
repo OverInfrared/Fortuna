@@ -81,18 +81,21 @@ public class ModBlocks
             registerBlock(new RawMaterialBlock(dynamicProperties, blockProperties));
         }
 
+        OreBase base = material.getBase();
+        SoundType sound = base.getSoundType();
+
         // Ore block
         String             oreRegistryName = "%s_ore".formatted(name);
         ResourceKey<Block> oreKey          = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, oreRegistryName));
 
         DynamicProperties<Block, OreMaterial> oreDynamicProperties = new DynamicProperties<>(oreRegistryName, Component.literal("%s Ore".formatted(Utilities.capitalize(name))), oreKey, material);
-        Properties                            oreProperties        = BlockBehaviour.Properties.of().strength(material.getMaterialMineTime(), material.getMaterialHardness()).requiresCorrectToolForDrops();
-
-        OreBase base = material.getBase();
+        Properties                            oreProperties        = BlockBehaviour.Properties.of().strength(material.getMaterialMineTime(), material.getMaterialHardness()).requiresCorrectToolForDrops().sound(sound);
 
         // Create regular static or falling ore block.
         if (base == OreBase.Sand || base == OreBase.Gravel)
+        {
             registerBlock(new FallingOreBlock(oreDynamicProperties, oreProperties));
+        }
         else
             registerBlock(new OreBlock(oreDynamicProperties, oreProperties));
 

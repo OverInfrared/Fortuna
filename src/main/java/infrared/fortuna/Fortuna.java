@@ -73,7 +73,7 @@ public class Fortuna implements ModInitializer
 	public static Material getMaterial(String name)
 	{
 		for (Material material : initializedMaterials)
-			if (material.getName() == name)
+			if (material.getName().equals(name))
 				return material;
 
 		return null;
