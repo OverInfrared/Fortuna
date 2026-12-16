@@ -646,7 +646,6 @@ public class OreMaterial extends Material
 
         int rangeSize = oreRange.max() - oreRange.min();
 
-        // Mining level biases ideal height — higher tiers tend deeper
         float baseIdeal = switch (miningLevel)
         {
             case Stone     -> 0.6f;
@@ -656,7 +655,6 @@ public class OreMaterial extends Material
             case Netherite -> 0.1f;
         };
 
-        // Power curve — squaring the random offset makes extreme values much rarer
         float offset = rng.nextFloat() - 0.5f;
         float curved = Math.signum(offset) * (float) Math.pow(Math.abs(offset) * 2f, 2.0) / 2f;
         float idealBias = Math.clamp(baseIdeal + curved * 0.6f, 0f, 1f);
@@ -669,7 +667,6 @@ public class OreMaterial extends Material
         int bottomEnd = idealHeight - spread;
         int topEnd = idealHeight + spread;
 
-        // Ensure top end is at least 15 blocks inside the ore range
         topEnd = Math.max(topEnd, oreRange.min() + 15);
 
         int totalRange = topEnd - bottomEnd;
@@ -685,7 +682,6 @@ public class OreMaterial extends Material
         OrePlacedFeature generalFeature = new OrePlacedFeature(idealHeight, topEnd, bottomEnd, probability, DisperseType.Trapezoid, targetFeature);
         placedFeatures.add(generalFeature);
 
-        // Extended uniform placement — flat distribution across a wider range
         float extendedChance = switch (miningLevel)
         {
             case Stone     -> 1.0f;
@@ -697,12 +693,10 @@ public class OreMaterial extends Material
 
         if (rng.nextFloat() < extendedChance)
         {
-            // Wider range than the primary, uniform so no peak
             int extendedBottom = oreRange.min() + rng.nextInt(rangeSize / 4);
             int extendedTop = oreRange.max() - rng.nextInt(rangeSize / 4);
             int extendedRange = extendedTop - extendedBottom;
 
-            // Lower density than primary — supplementary, not dominant
             float extendedDensityScale = 0.3f + rng.nextFloat() * 0.3f; // 30-60% of primary density
             FeatureProbability extendedProbability = chooseFeatureProbability((int)(extendedRange * extendedDensityScale));
 
@@ -715,7 +709,6 @@ public class OreMaterial extends Material
             placedFeatures.add(extended);
         }
 
-        // Buried placement — fully hidden, no air exposure
         float buriedChance = switch (miningLevel)
         {
             case Stone     -> 0.0f;
@@ -727,13 +720,11 @@ public class OreMaterial extends Material
 
         if (rng.nextFloat() < buriedChance)
         {
-            // Buried uses the same general height area but tighter
             int buriedSpread = spread / 2 + rng.nextInt(spread / 3 + 1);
             int buriedBottom = idealHeight - buriedSpread;
             int buriedTop = idealHeight + buriedSpread;
             int buriedRange = buriedTop - buriedBottom;
 
-            // Similar density to primary — buried ore is meant to reward deep mining
             FeatureProbability buriedProbability = chooseFeatureProbability(buriedRange);
 
             IConfiguredFeature buriedFeature = configuredFeatures.get(OreFeatureType.Buried);
@@ -756,7 +747,6 @@ public class OreMaterial extends Material
             case Netherite -> 0.01f + rng.nextFloat() * 0.03f;  // 0.01 - 0.04
         };
 
-        // In chooseFeatureProbability, scale density up for rare base blocks
         float baseBlockMultiplier = switch (oreBase)
         {
             case Tuff                       -> 4.0f;

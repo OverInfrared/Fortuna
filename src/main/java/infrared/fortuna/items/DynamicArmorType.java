@@ -52,7 +52,7 @@ public enum DynamicArmorType
         return "armor/" + VARIANTS[variant % getVariantCount()] + "_" + name;
     }
 
-    // e.g. "iron", "diamond" — used for equipment asset humanoid/humanoid_leggings textures
+    // e.g. "iron", "diamond"
     public static String getEquipmentTexture(int variant)
     {
         return VARIANTS[variant % getVariantCount()];

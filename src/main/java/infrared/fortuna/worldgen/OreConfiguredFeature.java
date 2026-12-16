@@ -45,14 +45,11 @@ public class OreConfiguredFeature implements IConfiguredFeature
             targets.add(buildTarget("minecraft:block_match", "minecraft:" + materialBase.getBlockId(), oreName));
         }
 
-        JsonObject config = new JsonObject();
-        config.addProperty("size", size);
-        config.add("targets", targets);
-        config.addProperty("discard_chance_on_air_exposure", discardChance);
-
         JsonObject feature = new JsonObject();
         feature.addProperty("type", "minecraft:ore");
-        feature.add("config", config);
+        feature.addProperty("size", size);
+        feature.add("targets", targets);
+        feature.addProperty("discard_chance_on_air_exposure", discardChance);
 
         return feature.toString();
     }
@@ -70,7 +67,7 @@ public class OreConfiguredFeature implements IConfiguredFeature
         target.addProperty("block", blockMatch);
 
         JsonObject state = new JsonObject();
-        state.addProperty("Name", blockName);
+        state.addProperty("id", blockName);
 
         JsonObject entry = new JsonObject();
         entry.add("target", target);
@@ -86,7 +83,7 @@ public class OreConfiguredFeature implements IConfiguredFeature
         target.addProperty("tag", tag);
 
         JsonObject state = new JsonObject();
-        state.addProperty("Name", blockName);
+        state.addProperty("id", blockName);
 
         JsonObject entry = new JsonObject();
         entry.add("target", target);

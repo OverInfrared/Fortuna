@@ -69,7 +69,7 @@ public class DynamicResourceBuilder
 
             // Loot tables
             reg.register(Fortuna.MOD_ID, "loot_table/blocks/" + name + ".json",
-                    () -> block.getLoot(FortunaDataPack.getRegistryLookup()).toString());
+                    () -> block.getLoot(PredicatePatchedProvider.of(FortunaDataPack.getRegistryLookup())).toString());
 
             // Recipes from blocks
             if (block instanceof IFortunaRecipe recipeSource)
@@ -143,7 +143,7 @@ public class DynamicResourceBuilder
             for (OreFeatureType type : oreMat.getConfiguredFeatures().keySet())
             {
                 String featureName = "%s_ore_%s".formatted(oreMat.getName(), type.getName());
-                reg.register(Fortuna.MOD_ID, "worldgen/configured_feature/" + featureName + ".json",
+                reg.register(Fortuna.MOD_ID, "worldgen/feature/" + featureName + ".json",
                         () -> oreMat.getConfiguredFeatures().get(type).generateConfiguredFeature());
             }
 
@@ -324,7 +324,7 @@ public class DynamicResourceBuilder
                             () -> equipment.getEquipmentAsset().toString());
 
                 if (emittedPalettes.add(eName))
-                    reg.registerBinary(Fortuna.MOD_ID, "textures/trims/color_palettes/" + eName + ".png",
+                    reg.registerBinary(Fortuna.MOD_ID, "textures/palettes/trim/" + eName + ".png",
                             () -> PaletteGenerator.generateTrimPalette(equipment.getMaterial().getMainColor()));
             }
         }
@@ -396,7 +396,7 @@ public class DynamicResourceBuilder
         JsonObject permutations = new JsonObject();
         for (Material mat : Fortuna.initializedMaterials)
             if (mat instanceof OreMaterial oreMat && oreMat.hasArmor())
-                permutations.addProperty(oreMat.getName(), "%s:trims/color_palettes/%s".formatted(Fortuna.MOD_ID, oreMat.getName()));
+                permutations.addProperty(oreMat.getName(), "%s:trim/%s".formatted(Fortuna.MOD_ID, oreMat.getName()));
 
         String[] patterns = { "sentry", "dune", "coast", "wild", "ward", "eye", "vex", "tide", "snout", "rib", "spire", "wayfinder", "shaper", "silence", "raiser", "host", "flow", "bolt" };
         JsonArray textures = new JsonArray();
@@ -409,7 +409,7 @@ public class DynamicResourceBuilder
         JsonObject palettedPermutation = new JsonObject();
         palettedPermutation.addProperty("type", "minecraft:paletted_permutations");
         palettedPermutation.add("textures", textures);
-        palettedPermutation.addProperty("palette_key", "minecraft:trims/color_palettes/trim_palette");
+        palettedPermutation.addProperty("palette_key", "minecraft:trim_base");
         palettedPermutation.add("permutations", permutations);
 
         JsonArray sources = new JsonArray();
@@ -426,7 +426,7 @@ public class DynamicResourceBuilder
         JsonObject permutations = new JsonObject();
         for (Material mat : Fortuna.initializedMaterials)
             if (mat instanceof OreMaterial oreMat && oreMat.hasArmor())
-                permutations.addProperty(oreMat.getName(), "%s:trims/color_palettes/%s".formatted(Fortuna.MOD_ID, oreMat.getName()));
+                permutations.addProperty(oreMat.getName(), "%s:trim/%s".formatted(Fortuna.MOD_ID, oreMat.getName()));
 
         JsonArray textures = new JsonArray();
         textures.add("minecraft:trims/items/helmet_trim");
@@ -437,7 +437,7 @@ public class DynamicResourceBuilder
         JsonObject palettedPermutation = new JsonObject();
         palettedPermutation.addProperty("type", "minecraft:paletted_permutations");
         palettedPermutation.add("textures", textures);
-        palettedPermutation.addProperty("palette_key", "minecraft:trims/color_palettes/trim_palette");
+        palettedPermutation.addProperty("palette_key", "minecraft:trim_base");
         palettedPermutation.add("permutations", permutations);
 
         JsonArray sources = new JsonArray();

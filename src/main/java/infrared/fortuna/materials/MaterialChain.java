@@ -85,11 +85,9 @@ public class MaterialChain
 
         if (levelWeights != null)
         {
-            // A weight of 0 disables that form for this level, preserving the
-            // original behaviour where e.g. copper/iron had no Special entry.
-            if (levelWeights.ingot() > 0)   weights.put(MaterialType.Ingot, levelWeights.ingot());
-            if (levelWeights.gem() > 0)     weights.put(MaterialType.Gem, levelWeights.gem());
-            if (levelWeights.special() > 0) weights.put(MaterialType.Special, levelWeights.special());
+            if (levelWeights.ingot > 0)   weights.put(MaterialType.Ingot, levelWeights.ingot);
+            if (levelWeights.gem > 0)     weights.put(MaterialType.Gem, levelWeights.gem);
+            if (levelWeights.special > 0) weights.put(MaterialType.Special, levelWeights.special);
         }
 
         if (lastType != null && streak > 0)

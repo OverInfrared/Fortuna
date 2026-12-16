@@ -37,7 +37,6 @@ public abstract class FallingFortunaBlock extends ColoredFallingBlock implements
         this.dynamicProperties = dynamicProperties;
     }
 
-    @Override
     public MapCodec<FallingFortunaBlock> codec() { return CODEC; }
 
     @Override

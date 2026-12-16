@@ -25,7 +25,7 @@ public interface IFortunaEquipment
         description.addProperty("color", String.format("#%06X", material.getMainColor().getRGB() & 0xFFFFFF));
 
         JsonObject trimMaterial = new JsonObject();
-        trimMaterial.addProperty("asset_name", material.getName());
+        trimMaterial.addProperty("palette_id", "%s:trim/%s".formatted(Fortuna.MOD_ID, material.getName()));
         trimMaterial.add("description", description);
 
         return trimMaterial;

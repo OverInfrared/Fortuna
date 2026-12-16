@@ -1,6 +1,7 @@
 package infrared.fortuna.resources;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import infrared.fortuna.Fortuna;
 import net.fabricmc.fabric.api.resource.v1.pack.ModPackResources;
 import net.fabricmc.fabric.impl.resource.pack.ModResourcePackCreator;
@@ -50,9 +51,8 @@ public class FortunaDataPack implements PackResources, ModPackResources
     public @Nullable IoSupplier<InputStream> getRootResource(String... paths) {
         if (paths.length == 1 && paths[0].equals("pack.mcmeta")) {
             JsonObject pack = new JsonObject();
-            pack.addProperty("pack_format", 94);
-            pack.addProperty("min_format", 94);
-            pack.addProperty("max_format", 95);
+            pack.addProperty("min_format", 121);
+            pack.addProperty("max_format", 121);
             pack.addProperty("description", "Fortuna Dynamic Data");
             JsonObject mcmeta = new JsonObject();
             mcmeta.add("pack", pack);
@@ -67,7 +67,9 @@ public class FortunaDataPack implements PackResources, ModPackResources
         IoSupplier<InputStream> mcmeta = getRootResource("pack.mcmeta");
         if (mcmeta == null) return null;
         try (InputStream is = mcmeta.get()) {
-            return AbstractPackResources.getMetadataFromStream(type, is, locationInfo);
+            JsonObject root = JsonParser.parseReader(new java.io.InputStreamReader(is, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has(type.name())) return null;
+            return type.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, root.get(type.name())).result().orElse(null);
         }
     }
 

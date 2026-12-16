@@ -86,7 +86,7 @@ public class OreBlock extends FortunaBlock implements IFortunaRecipe
     protected void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl)
     {
         super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
-        if (bl && xpRange.getMaxValue() != 0) {
+        if (bl && xpRange.maxInclusive() != 0) {
             this.tryDropExperience(serverLevel, blockPos, itemStack, xpRange);
         }
     }

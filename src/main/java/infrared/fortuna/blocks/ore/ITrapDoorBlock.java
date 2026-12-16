@@ -12,12 +12,11 @@ public interface ITrapDoorBlock extends IFortunaBlock
 {
     default void setupTextures(String texture, WeatheringCopper.WeatherState weatherState)
     {
-        addRequiredTexture("particle", texture);
-
         Material material = getDynamicProperties().material();
 
         if (weatherState == null || weatherState == WeatheringCopper.WeatherState.UNAFFECTED)
         {
+            addRequiredTexture("particle", texture + "_neutral");
             addOverlayTexture("base", texture + "_neutral", 0);
             addOverlayTexture("white", texture + "_white", 1);
             addOverlayTexture("light", texture + "_light", 2);
@@ -29,6 +28,7 @@ public interface ITrapDoorBlock extends IFortunaBlock
         }
         else if (weatherState == WeatheringCopper.WeatherState.EXPOSED)
         {
+            addRequiredTexture("particle", "exposed_" + texture + "_neutral");
             addOverlayTexture("base", "exposed_" + texture + "_neutral", 0);
             addOverlayTexture("white", "exposed_" + texture + "_white", 1);
             addOverlayTexture("light", "exposed_" + texture + "_light", 2);
@@ -42,6 +42,7 @@ public interface ITrapDoorBlock extends IFortunaBlock
         }
         else if (weatherState == WeatheringCopper.WeatherState.WEATHERED)
         {
+            addRequiredTexture("particle", "weathered_" + texture + "_base");
             addOverlayTexture("base", "weathered_" + texture + "_base", 0);
             addOverlayTexture("oxidized", "weathered_" + texture + "_oxidized", 1);
             addOverlayTexture("transition", "weathered_" + texture + "_transition", 2);
@@ -51,6 +52,7 @@ public interface ITrapDoorBlock extends IFortunaBlock
         }
         else if (weatherState == WeatheringCopper.WeatherState.OXIDIZED)
         {
+            addRequiredTexture("particle", "oxidized_" + texture);
             addOverlayTexture("base", "oxidized_" + texture, 0);
             addRequiredTint(material.getSecondaryColor().getRGB());
         }
@@ -228,13 +230,10 @@ public interface ITrapDoorBlock extends IFortunaBlock
         entries.add(entry);
 
         JsonObject survives = new JsonObject();
-        survives.addProperty("condition", "minecraft:survives_explosion");
-
-        JsonArray poolConditions = new JsonArray();
-        poolConditions.add(survives);
+        survives.addProperty("type", "minecraft:survives_explosion");
 
         JsonObject pool = new JsonObject();
-        pool.add("conditions", poolConditions);
+        pool.add("condition", survives);
         pool.add("entries", entries);
         pool.addProperty("rolls", 1.0);
 

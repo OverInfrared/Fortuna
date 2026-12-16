@@ -410,32 +410,27 @@ public interface IDoorBlock extends IFortunaBlock
     {
         String blockName = "%s:%s".formatted(Fortuna.MOD_ID, getRegistryName());
 
-        JsonObject halfCondition = new JsonObject();
-        halfCondition.addProperty("condition", "minecraft:block_state_property");
-        halfCondition.addProperty("block", blockName);
-        JsonObject properties = new JsonObject();
-        properties.addProperty("half", "lower");
-        halfCondition.add("properties", properties);
+        JsonObject matchState = new JsonObject();
+        matchState.addProperty("half", "lower");
 
-        JsonArray entryConditions = new JsonArray();
-        entryConditions.add(halfCondition);
+        JsonObject halfCondition = new JsonObject();
+        halfCondition.addProperty("type", "minecraft:match_block");
+        halfCondition.addProperty("blocks", blockName);
+        halfCondition.add("state", matchState);
 
         JsonObject entry = new JsonObject();
         entry.addProperty("type", "minecraft:item");
+        entry.add("condition", halfCondition);
         entry.addProperty("name", blockName);
-        entry.add("conditions", entryConditions);
 
         JsonArray entries = new JsonArray();
         entries.add(entry);
 
         JsonObject survives = new JsonObject();
-        survives.addProperty("condition", "minecraft:survives_explosion");
-
-        JsonArray poolConditions = new JsonArray();
-        poolConditions.add(survives);
+        survives.addProperty("type", "minecraft:survives_explosion");
 
         JsonObject pool = new JsonObject();
-        pool.add("conditions", poolConditions);
+        pool.add("condition", survives);
         pool.add("entries", entries);
         pool.addProperty("rolls", 1.0);
 

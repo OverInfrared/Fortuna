@@ -190,7 +190,7 @@ public class ModBlocks
                 .strength(material.getMaterialMineTime(), material.getMaterialHardness())
                 .requiresCorrectToolForDrops()
                 .noOcclusion()
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
 
         if (weathering)
             return new WeatheringDoorBlock(dynamicProperties, properties, BlockSetType.IRON, state);
@@ -218,7 +218,7 @@ public class ModBlocks
                 .strength(material.getMaterialMineTime(), material.getMaterialHardness())
                 .requiresCorrectToolForDrops()
                 .noOcclusion()
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
 
         if (weathering)
             return new WeatheringTrapDoorBlock(dynamicProperties, properties, BlockSetType.IRON, state);
@@ -239,7 +239,7 @@ public class ModBlocks
             ResourceKey<Block> doorKey          = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, doorRegistryName));
 
             DynamicProperties<Block, OreMaterial> doorDynamicProperties = new DynamicProperties<>(doorRegistryName, Component.literal("%s Door".formatted(Utilities.capitalize(name))), doorKey, material);
-            Properties                            doorProperties        = BlockBehaviour.Properties.of().strength(material.getMaterialMineTime(), material.getMaterialHardness()).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.DESTROY);
+            Properties                            doorProperties        = BlockBehaviour.Properties.of().strength(material.getMaterialMineTime(), material.getMaterialHardness()).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.POPPED);
 
             materialBlocks.add(new FortunaDoorBlock(doorDynamicProperties, doorProperties, BlockSetType.IRON));
         }
@@ -270,10 +270,10 @@ public class ModBlocks
         }
 
         for (int i = 0; i < 3; i++)
-            OxidizableBlocksRegistry.registerOxidizableBlockPair((Block) weathering[i], (Block) weathering[i + 1]);
+            OxidizableBlocksRegistry.registerNextStage((Block) weathering[i], (Block) weathering[i + 1]);
 
         for (int i = 0; i < 4; i++)
-            OxidizableBlocksRegistry.registerWaxableBlockPair((Block) weathering[i], (Block) waxed[i]);
+            OxidizableBlocksRegistry.registerWaxable((Block) weathering[i], (Block) waxed[i]);
     }
 
     private static List<IFortunaBlock> createWeatheredBlocks(OreMaterial material)

@@ -11,9 +11,8 @@ import infrared.fortuna.items.ore.GemItem;
 import infrared.fortuna.items.ore.IngotItem;
 import infrared.fortuna.items.ore.RawItem;
 import infrared.fortuna.materials.ore.OreMaterial;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -24,7 +23,10 @@ import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -34,11 +36,6 @@ public class ModItems
     private static final Map<String, Item> registeredItems = new LinkedHashMap<>();
 
     public static void registerItem(FortunaItem item) {
-        if (item.dynamicProperties.material().isFuel())
-            FuelRegistryEvents.BUILD.register(((builder, context) -> {
-                builder.add(item, item.dynamicProperties.material().getBurnTime());
-            }));
-
         Registry.register(BuiltInRegistries.ITEM, item.getResourceKey(), item);
         registeredItems.put(item.getRegistryName(),  item);
     }
@@ -46,14 +43,19 @@ public class ModItems
     public static void registerBlock(IFortunaBlock block)
     {
         ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Fortuna.MOD_ID, block.getRegistryName()));
-        FortunaBlockItem blockItem = new FortunaBlockItem(block, block.getDisplayName(), new Item.Properties().setId(itemKey).useBlockDescriptionPrefix());
+        Item.Properties properties = new Item.Properties().setId(itemKey).useBlockDescriptionPrefix();
         if (block.getDynamicProperties().material().isFuel())
-            FuelRegistryEvents.BUILD.register(((builder, context) -> {
-                builder.add(blockItem, block.getDynamicProperties().material().getBurnTime() * 10);
-            }));
+            properties.component(DataComponents.COOKING_FUEL,
+                    fuelComponent(block.getDynamicProperties().material().getBurnTime() * 10));
+        FortunaBlockItem blockItem = new FortunaBlockItem(block, block.getDisplayName(), properties);
 
         Registry.register(BuiltInRegistries.ITEM, itemKey, blockItem);
         registeredItems.put(block.getRegistryName(), blockItem);
+    }
+
+    private static CookingFuel fuelComponent(int burnTime)
+    {
+        return new CookingFuel(new ResolvableInt.Constant(burnTime), new ResolvableFloat.Constant(1.0f));
     }
 
     public static void registerFlatBlock(IFortunaBlock block)
@@ -95,7 +97,8 @@ public class ModItems
         else if (type == MaterialType.Fuel)
         {
             // Coal Item
-            registerItem(new GemItem(createItemProperties(name, material), new Properties()));
+            registerItem(new GemItem(createItemProperties(name, material),
+                    new Properties().component(DataComponents.COOKING_FUEL, fuelComponent(material.getBurnTime()))));
         }
 
         // Generate tool items
@@ -154,7 +157,7 @@ public class ModItems
             iconItem = ModItems.registeredItems.values().iterator().next();
 
         Item finalIconItem = iconItem;
-        CreativeModeTab creativeTab = FabricItemGroup.builder()
+        CreativeModeTab creativeTab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                 .icon(() -> new ItemStack(finalIconItem))
                 .title(Component.literal("Fortuna"))
                 .displayItems((params, output) -> {

@@ -5,7 +5,7 @@
 	"mixins": [
 		"ModPackResourcesUtilMixin",
 		"ReloadableServerRegistriesMixin",
-		"NoiseGeneratorSettingsMixin"
+		"OreVeinRuleMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

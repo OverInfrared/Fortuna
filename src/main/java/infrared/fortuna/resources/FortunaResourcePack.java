@@ -2,6 +2,8 @@ package infrared.fortuna.resources;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import infrared.fortuna.Fortuna;
 import infrared.fortuna.blocks.*;
 import infrared.fortuna.blocks.ore.BarsBlock;
@@ -30,21 +32,36 @@ import java.util.function.Consumer;
 
 import static infrared.fortuna.Fortuna.getMaterial;
 
-public class FortunaResourcePack extends AbstractPackResources implements RepositorySource
+public class FortunaResourcePack implements PackResources, RepositorySource
 {
     private static final String PACK_ID = "fortuna_dynamic";
     private static final FortunaResourcePack INSTANCE = new FortunaResourcePack();
 
     public static FortunaResourcePack getInstance() { return INSTANCE; }
 
-    private FortunaResourcePack()
+    private final PackLocationInfo locationInfo = new PackLocationInfo(
+            PACK_ID,
+            Component.literal("Fortuna Dynamic Resources"),
+            PackSource.BUILT_IN,
+            Optional.empty()
+    );
+
+    private FortunaResourcePack() {}
+
+    @Override
+    public PackLocationInfo location() { return locationInfo; }
+
+    @Override
+    public @Nullable <T> T getMetadataSection(MetadataSectionType<T> type) throws java.io.IOException
     {
-        super(new PackLocationInfo(
-                PACK_ID,
-                Component.literal("Fortuna Dynamic Resources"),
-                PackSource.BUILT_IN,
-                Optional.empty()
-        ));
+        IoSupplier<InputStream> mcmeta = getRootResource("pack.mcmeta");
+        if (mcmeta == null) return null;
+        try (InputStream is = mcmeta.get())
+        {
+            JsonObject root = JsonParser.parseReader(new java.io.InputStreamReader(is, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has(type.name())) return null;
+            return type.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, root.get(type.name())).result().orElse(null);
+        }
     }
 
     @Override
@@ -59,9 +76,9 @@ public class FortunaResourcePack extends AbstractPackResources implements Reposi
         Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier()
         {
             @Override
-            public @NonNull PackResources openPrimary(@NonNull PackLocationInfo info) { return INSTANCE; }
+            public @NonNull PackMetadataResources openMetadata(@NonNull PackLocationInfo info) { return INSTANCE; }
             @Override
-            public @NonNull PackResources openFull(@NonNull PackLocationInfo info, Pack.@NonNull Metadata metadata) { return INSTANCE; }
+            public java.util.stream.Stream<PackResources> openResources(@NonNull PackLocationInfo info, Pack.@NonNull Metadata metadata) { return java.util.stream.Stream.of(INSTANCE); }
         };
 
         Pack pack = Pack.readMetaAndCreate(
@@ -79,15 +96,22 @@ public class FortunaResourcePack extends AbstractPackResources implements Reposi
         if (paths.length != 1 || !paths[0].equals("pack.mcmeta")) return null;
 
         JsonObject pack = new JsonObject();
-        pack.addProperty("pack_format", 75);
-        pack.addProperty("min_format", 75);
-        pack.addProperty("max_format", 75);
+        pack.add("min_format", packFormat());
+        pack.add("max_format", packFormat());
         pack.addProperty("description", "Fortuna dynamic resources");
 
         JsonObject mcmeta = new JsonObject();
         mcmeta.add("pack", pack);
 
         return () -> new ByteArrayInputStream(mcmeta.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static JsonArray packFormat()
+    {
+        JsonArray format = new JsonArray();
+        format.add(97);
+        format.add(1);
+        return format;
     }
 
     @Override

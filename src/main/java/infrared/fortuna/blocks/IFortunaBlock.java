@@ -30,7 +30,7 @@ public interface IFortunaBlock
 
     record RequiredElement(String textureKey, ElementType type, int tintIndex) {}
 
-    // Abstract getters — implementing class provides these from its fields
+    // Abstract getters
     List<Pair<String, String>> getRequiredTextures();
     List<String> getRequiredItemTextures();
     List<RequiredElement> getRequiredElements();

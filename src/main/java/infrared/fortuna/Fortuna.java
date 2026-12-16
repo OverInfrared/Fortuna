@@ -34,7 +34,7 @@ public class Fortuna implements ModInitializer
 	public void onInitialize()
 	{
 		LOGGER.info("Starting generation for Overworld");
-		initializeOverworld(CONFIG.seed());
+		initializeOverworld(CONFIG.seed);
 
 		LOGGER.info("Initializing CreativeMoveTab");
 		ModItems.initializeCreativeModeTab();
