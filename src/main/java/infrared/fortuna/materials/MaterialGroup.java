@@ -8,13 +8,16 @@ import infrared.fortuna.materials.ore.enums.MiningLevel;
 
 import java.util.*;
 
-public class MaterialChain
+// A material group is a whole chain of materials that make it possible to complete the game.
+// But there are other requirements that exist for the game outside just useful materials.
+// Fuel and other utility metals need to be taken into account. What crafting recipes get replaced with what materials.
+public class MaterialGroup
 {
 
     // Materials created for their respective mining level.
     private final EnumMap<MiningLevel, List<OreMaterial>> chainedMaterials = new EnumMap<>(MiningLevel.class);
 
-    public MaterialChain(long seed)
+    public MaterialGroup(long seed)
     {
         Random chainRNG = new Random(seed);
 

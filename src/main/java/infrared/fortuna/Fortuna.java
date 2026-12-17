@@ -6,7 +6,7 @@ import infrared.fortuna.resources.DynamicResourceBuilder;
 import infrared.fortuna.worldgen.LootTableReplacer;
 import infrared.fortuna.items.ModItems;
 import infrared.fortuna.materials.Material;
-import infrared.fortuna.materials.MaterialChain;
+import infrared.fortuna.materials.MaterialGroup;
 import infrared.fortuna.materials.ore.enums.MiningLevel;
 import infrared.fortuna.materials.ore.OreMaterial;
 import infrared.fortuna.worldgen.FortunaBiomeModifications;
@@ -46,7 +46,7 @@ public class Fortuna implements ModInitializer
 	private void initializeOverworld(long seed)
 	{
 		// Ore and material item creation.
-		MaterialChain chain = new MaterialChain(seed);
+		MaterialGroup chain = new MaterialGroup(seed);
 
 		// Materials are stored in their mining level order.
 		for (MiningLevel level : MiningLevel.values())
