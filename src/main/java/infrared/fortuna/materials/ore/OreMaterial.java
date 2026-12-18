@@ -958,7 +958,7 @@ public class OreMaterial extends Material
         Color mainColor = getMainColor();
         setColor("main_white", Utilities.brightenColorByFactor(mainColor, 0.75f));
         setColor("main_light", Utilities.brightenColorByFactor(mainColor, 0.85f));
-        setColor("main_dark",  Utilities.nudgeColor(mainColor, 0.1f, 0f, 0f));
+        setColor("main_dark",  Utilities.nudgeColor(mainColor, -0.03f, 0f, -0.1f));
         setColor("main_shift0",  Utilities.nudgeColor(mainColor, 0.03f, 0f, 0f));
     }
 }
